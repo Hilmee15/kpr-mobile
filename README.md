@@ -1,74 +1,151 @@
-# E-KPR — Aplikasi Dummy (HTML + CSS + JS)
+# E-KPR
 
-Implementasi penuh aplikasi KPR / notaris ("Halodoc-nya KPR") sebagai situs web
-mobile tanpa build step. Semua fitur berjalan dengan data dummy yang tersimpan di
-`localStorage` — siap dikonversi ke aplikasi mobile (Flutter / React Native / lainnya).
+E-KPR is a mobile app that guides a home buyer in Indonesia through a KPR application, from the first loan estimate to the transfer of the property certificate. Along the way it brings in the notary, who handles the legal paperwork. The pitch we use internally: "Halodoc for KPR".
 
-## Menjalankan
+The project is a frontend only. There is no server, no database and no real bank or notary connection. All data lives in memory and comes from sample data in the code, so the whole app can be tried without any setup beyond Flutter.
 
-Buka `index.html` langsung di browser, atau (lebih baik):
+## Terms used in the app
+
+The UI is in Indonesian. These are the words you will meet in the code and the screens.
+
+| Term | Meaning |
+|---|---|
+| KPR | Kredit Pemilikan Rumah, a home loan from a bank |
+| Nasabah | The customer, here the person applying for a KPR |
+| Notaris | The notary who prepares and witnesses the property deeds |
+| AJB | Akta Jual Beli, the deed of sale |
+| APHT | Akta Pemberian Hak Tanggungan, the deed that registers the bank's claim on the property |
+| SP3K | Surat Persetujuan Penyediaan Kredit, the bank's written loan approval |
+| BPHTB | The land and building acquisition tax paid by the buyer |
+| NJOP | The government's assessed value of a property, used as the base for several fees |
+| BPN | The national land agency that registers certificates |
+
+## What the app does
+
+There are two kinds of accounts: a nasabah and an admin.
+
+| Area | What a nasabah can do |
+|---|---|
+| Learn | Use the KPR calculator, which shows the monthly installment plus the costs due up front (down payment, BPHTB, notary fee, bank provision fee, PNBP) and what share of income the installment takes. Check eligibility against an income ratio. Read the glossary and the KPR news |
+| Compare | See loan products from the banks in the database, sorted by monthly installment |
+| Apply | Start a case for a secondary home, a new home or a loan takeover. Each type has its own document checklist with a progress bar |
+| Documents | Upload each document. A check runs after a few seconds and returns Approved, Waiting or Rejected. A rejected document shows the reason and a retake button |
+| Notary | Search notaries, filter by specialty, sort by distance, fee or rating, read the profile and reviews, then pick one for the case. A button opens WhatsApp with that notary |
+| Track | Follow the case through seven stages, from document verification to the certificate transfer |
+| Account | Register, log in with phone and OTP or with email and password, reset a password, verify identity with a KTP and a selfie, edit the profile, read notifications |
+
+The seven stages, in order: document verification, bank credit analysis, SP3K issued, certificate check at BPN, deed preparation (AJB and APHT), signing appointment, certificate transfer.
+
+| Area | What an admin can do |
+|---|---|
+| Dashboard | See user statistics and the queue of identity checks |
+| Users | Edit or delete users |
+| Banks | Add, edit or delete banks and their loan products. A change shows up in the nasabah's recommendations right away |
+| News | Write, edit or delete articles. They appear on the nasabah's home screen |
+
+### What is simulated
+
+| Feature | Real behavior | What the app does instead |
+|---|---|---|
+| Identity check | A person or a service reviews the KTP and selfie | Approves automatically after a few seconds |
+| Document check | Admin reviews each file | Result appears after a few seconds |
+| OTP | Sent by message | The login screen prints the demo code, `123456` |
+| Case progress | Moves when a bank or notary acts | A demo button moves the case to the next stage |
+| Bank rates, notaries, reviews, news | Come from real sources | Sample data written in `lib/core/store.dart`. None of it is a real offer or a real person |
+
+Not built: a backend, in app chat with a notary (the WhatsApp button replaces it), video consultation, electronic signing, OTP delivery through WhatsApp or SMS. Video and e-signature are labeled "Segera" or phase 2 in the screens.
+
+## Run it
+
+You need the Flutter SDK with Dart 3.8.1 or newer, which is what `pubspec.yaml` requires. Run `flutter doctor` first to confirm the install.
+
+```bash
+cd flutter_app
+flutter pub get
+flutter run -d chrome
+```
+
+`flutter run` with no device flag picks a connected device or emulator, but only the web platform is set up at the moment. Read "Android and iOS are not set up yet" below before trying a phone.
+
+Run the tests with:
+
+```bash
+cd flutter_app
+flutter test
+flutter analyze
+```
+
+The tests cover splash, register, login, forgot password, the status flow, the admin CRUD flow, and a check that user screens do not overflow at a 320 by 568 phone size.
+
+## Try the app
+
+1. Open the app and register as a nasabah. No customer account exists in the sample data, so you need to create one.
+2. Log in with the phone number and the OTP `123456`, or with the email and password you chose.
+3. Go through identity verification. It approves itself after a few seconds.
+4. On the Eksplor tab, open the calculator and set a price, down payment, tenor and rate.
+5. Start a case from the Status tab, choose the loan type, then open the Dokumen tab and upload documents. Wait for each result.
+6. Open the notary list, pick one, and watch the Status tab. Use the demo button to move through the seven stages.
+7. Log out and log in as the admin to manage banks and news. The admin account is created in the `_seed()` method in `lib/core/store.dart`, so the credentials are in that file. Change a bank rate, then log back in as the nasabah and check that the recommendations moved.
+
+Data returns to the sample state on every hot restart (`Shift+R`) and every full restart, because nothing is saved to disk.
+
+## Code layout
 
 ```
+flutter_app/
+  lib/
+    main.dart, app.dart     entry point and MaterialApp
+    core/
+      store.dart            all state, sample data and actions (AppStore, a ChangeNotifier)
+      models.dart           UserProfile, Bank, BankProduct, Notary, KprCase, DocItem, Stage, NewsItem
+      format.dart           rupiah formatting, annuity formula, dates
+      theme.dart            color tokens (class Ek) and the Material theme
+      whatsapp.dart         opens wa.me links through url_launcher
+    widgets/                shared widgets and the house illustration drawn with CustomPaint
+    features/
+      auth/                 splash, login, register, forgot password
+      user/                 four tab shell plus every nasabah screen
+      admin/                drawer shell, dashboard, users, banks, news
+  test/widget_test.dart
+  web/                      Flutter web shell
+prototype-web/              the first version, plain HTML, CSS and JS
+docs/                       design notes and diagrams
+```
+
+The only dependencies are `url_launcher` and `cupertino_icons`.
+
+Everything the UI shows or changes goes through `AppStore`. To connect a real backend, replace the action methods in `store.dart` with API calls and leave the screens alone.
+
+## Android and iOS are not set up yet
+
+`flutter_app` only has the `web/` platform folder. There is no `android/` or `ios/` folder yet, so the app cannot be built for a phone until someone generates them:
+
+```bash
+cd flutter_app
+flutter create --platforms=android,ios .
+```
+
+This adds the platform folders without touching `lib/`. Commit the result so everyone gets the same setup. WhatsApp links on Android 11 and later may also need a `<queries>` entry in the Android manifest, which you should test on a real device.
+
+## The web prototype
+
+`prototype-web/` is the first version of the app, built as one HTML page with plain CSS and JS and no build step. It came before the Flutter app and has a few things the Flutter app does not, such as chat with a notary. It is kept as a reference for flows and design, and it is not the product.
+
+```bash
+cd prototype-web
 python -m http.server 8000
 ```
 
-lalu buka `http://localhost:8000` dengan viewport ponsel (390×844).
-Reset semua data dummy: hapus situs dari localStorage, atau jalankan
-`EKPR.reset()` di konsol browser.
+Open `http://localhost:8000` and set the browser to a phone viewport such as 390 by 844. Data is stored in the browser's localStorage. Run `EKPR.reset()` in the browser console to clear it. Its demo accounts are defined in `prototype-web/js/data.js`.
 
-## Akun demo
+## Two design systems
 
-| Peran | Masuk dengan | Sandi | OTP |
-|---|---|---|---|
-| Nasabah | 0812-3456-7890 atau ahmad.f@email.com | rahasia123 | 123456 |
-| Admin | 0811-0000-0000 atau admin@ekpr.id | admin123 | 123456 |
+`docs/DESIGN.md` describes the design system of the web prototype: dark blue ink on cool white, with a gold accent used only for the current stage and the total up front cost. The Flutter app has its own look, with a pink accent, and its tokens live in `flutter_app/lib/core/theme.dart`. The two are not in sync yet. Decide which one wins before adding new screens.
 
-Bisa juga mendaftar akun baru (validasi nama/email/HP/sandi berjalan).
+## Working on the project
 
-## Struktur
-
-```
-index.html          — shell aplikasi: 22 layar sebagai route hash (~/...)
-css/styles.css      — design system "Tinta Resmi" (lihat DESIGN.md)
-js/data.js          — db dummy + seed + persistensi localStorage
-js/app.js           — router, autentikasi, dan seluruh logika fitur
-js/vendor/lucide.min.js — ikon (di-vendor, jalan offline)
-```
-
-## Fitur (semua berjalan)
-
-**Akun & identitas** — daftar dengan validasi, masuk via OTP atau email+sandi,
-lupa sandi (OTP + sandi baru), verifikasi e-KTP + selfie (disetujui otomatis
-setelah beberapa detik, mode demo), keluar.
-
-**Edukatif** — Kalkulator KPR (anuitas, ledger biaya di awal: DP, BPHTB 5%,
-notaris ±1%, provisi 1%, PNBP; rasio penghasilan), rekomendasi produk dari data
-bank (terurut angsuran, tag "Paling ringan"), Cek Kelayakan (rasio 30/35%, saran
-DP yang perlu dinaikkan), Kamus Istilah (pencarian + akordeon), Kabar KPR
-(list + artikel).
-
-**Inti proses** — checklist dokumen per jenis KPR (Secondary / Rumah baru /
-Take-over) dengan progress bar, upload dokumen (file picker; hasil verifikasi
-keluar beberapa detik kemudian — mode demo), status Lolos/Menunggu/Ditolak
-beserta alasan + tombol "Foto ulang", cari notaris (pencarian, filter
-spesialisasi, urut terdekat/tarif/rating), profil notaris + ulasan + pilih
-notaris pengajuan, chat dengan notaris (teks + lampiran berkas; balasan dummy),
-lacak 7 tahap gaya kiriman paket (tombol "mode demo" melanjutkan tahap),
-notifikasi dengan badge belum-dibaca.
-
-**Admin** (dari use case diagram) — dashboard statistik + antrean verifikasi
-identitas, kelola user (ubah/hapus dengan konfirmasi), kelola bank & produk KPR
-(tambah/ubah/hapus — langsung memengaruhi rekomendasi nasabah), kelola berita
-(tulis/ubah/hapus — langsung muncul di Beranda nasabah).
-
-**Fase 2 (jujur berlabel)** — konsultasi video ("Segera"), tanda tangan elektronik
-(hanya perjanjian pendahuluan — akta tetap di hadapan notaris sesuai UU Jabatan
-Notaris, dicantumkan di layar Lacak).
-
-## Catatan konversi ke mobile
-
-- Setiap layar adalah `<section class="screen" data-screen="…">` yang berdiri
-  sendiri — pemetaan 1:1 ke screen/route mobile.
-- Token desain ada di `:root` pada `css/styles.css` — siap jadi theme file.
-- Logika data terpusat di `js/data.js` (bentuk sudah meniru class diagram);
-  ganti `EKPR.save/load` dengan panggilan API backend tanpa menyentuh UI.
+- Write UI text in Indonesian, and keep code comments in Indonesian as the existing files do.
+- Run `flutter analyze` and `flutter test` before opening a pull request.
+- The repo uses LF line endings (see `.gitattributes`). Set your editor to match, otherwise whole files show up as changed.
+- Keep sample data labeled as sample data. Do not put real people, real bank offers or real prices into `store.dart` without a source.
+- Passwords are stored as plain text in the sample data. That is fine for a demo and must not survive into a real backend.
