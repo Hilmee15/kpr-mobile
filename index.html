@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E-KPR — Pengurusan KPR &amp; Notaris</title>
+  <meta name="description" content="Urus KPR sampai balik nama: dokumen, notaris, dan lacak proses dalam satu aplikasi.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- ================================================== MASUK ======= -->
+    <section class="screen screen-masuk" data-screen="masuk" id="screen-masuk">
+      <div class="crest"><i data-lucide="key"></i></div>
+      <h1>E-KPR</h1>
+      <p class="tagline">Pengurusan KPR dan notaris dalam satu proses yang tercatat — biaya jelas sejak awal, tahapan kelihatan sampai balik nama.</p>
+
+      <!-- mode OTP -->
+      <div id="masuk-otp">
+        <div class="field">
+          <label for="in-phone">Nomor HP</label>
+          <input id="in-phone" type="tel" inputmode="tel" value="0812-3456-7890" autocomplete="tel">
+        </div>
+        <div class="otp" id="otp">
+          <input class="otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1">
+          <input class="otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+          <input class="otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+          <input class="otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+          <input class="otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+          <input class="otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+        </div>
+        <p class="hintline">Kode terkirim via WhatsApp (kode demo: <b>123456</b>).</p>
+        <button type="button" class="btn btn-solid btn-block" id="btn-masuk">Masuk</button>
+      </div>
+
+      <!-- mode sandi -->
+      <div id="masuk-sandi" hidden>
+        <div class="formstack">
+          <div class="field">
+            <label for="in-email">Email</label>
+            <input id="in-email" type="email" autocomplete="email" placeholder="nama@email.com">
+          </div>
+          <div class="field">
+            <label for="in-pass">Kata sandi</label>
+            <input id="in-pass" type="password" autocomplete="current-password" placeholder="Kata sandi">
+          </div>
+        </div>
+        <div style="height:16px"></div>
+        <button type="button" class="btn btn-solid btn-block" id="btn-masuk-sandi">Masuk</button>
+      </div>
+
+      <p class="fielderror" id="masuk-error" role="alert"></p>
+
+      <p class="switchline"><a href="#/masuk" id="toggle-masuk">Masuk dengan email &amp; sandi</a></p>
+      <p class="registerline">Belum punya akun? <a href="#/daftar">Daftar dengan e-KTP</a> · <a href="#/lupa" style="font-weight:400;text-decoration:none">Lupa sandi?</a></p>
+
+      <div class="secline"><i data-lucide="lock"></i>Datamu dienkripsi — UU PDP No. 27/2022</div>
+      <p class="formnote" style="text-align:center;margin-top:14px">
+        Akun demo — nasabah: <b>0812-3456-7890</b> (sandi: rahasia123)<br>admin: <b>0811-0000-0000</b> (sandi: admin123) · OTP: <b>123456</b>
+      </p>
+    </section>
+
+    <!-- =================================================== DAFTAR ==== -->
+    <section class="screen" data-screen="daftar" id="screen-daftar">
+      <header class="appheader">
+        <div class="appheader-row">
+          <a class="backbtn" href="#/masuk" aria-label="Kembali"><i data-lucide="arrow-left"></i></a>
+          <h1 class="title">Buat Akun Baru</h1>
+        </div>
+      </header>
+
+      <div style="height:20px"></div>
+      <div class="formstack">
+        <div>
+          <div class="field" id="f-nama">
+            <label for="rg-nama">Nama lengkap</label>
+            <input id="rg-nama" type="text" autocomplete="name" placeholder="Sesuai KTP">
+          </div>
+          <p class="fielderror" id="err-nama"></p>
+        </div>
+        <div>
+          <div class="field" id="f-email">
+            <label for="rg-email">Email</label>
+            <input id="rg-email" type="email" autocomplete="email" placeholder="nama@email.com">
+          </div>
+          <p class="fielderror" id="err-email"></p>
+        </div>
+        <div>
+          <div class="field" id="f-hp">
+            <label for="rg-hp">Nomor HP</label>
+            <input id="rg-hp" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xx-xxxx-xxxx">
+          </div>
+          <p class="fielderror" id="err-hp"></p>
+        </div>
+        <div>
+          <div class="field" id="f-pass">
+            <label for="rg-pass">Kata sandi</label>
+            <input id="rg-pass" type="password" autocomplete="new-password" placeholder="Minimal 6 karakter">
+          </div>
+          <p class="fielderror" id="err-pass"></p>
+        </div>
+      </div>
+
+      <div style="height:20px"></div>
+      <button type="button" class="btn btn-solid btn-block" id="btn-daftar">Daftar</button>
+      <p class="formnote">Dengan mendaftar, kamu setuju pada perjanjian pengguna E-KPR. Data KPR bersifat sensitif dan hanya dipakai untuk pengajuanmu.</p>
+    </section>
+
+    <!-- ================================================ LUPA SANDI === -->
+    <section class="screen" data-screen="lupa" id="screen-lupa">
+      <header class="appheader">
+        <div class="appheader-row">
+          <a class="backbtn" href="#/masuk" aria-label="Kembali"><i data-lucide="arrow-left"></i></a>
+          <h1 class="title">Lupa Kata Sandi</h1>
+        </div>
+      </header>
+
+      <div style="height:20px"></div>
+      <div id="lupa-step1">
+        <div class="field">
+          <label for="lp-hp">Nomor HP terdaftar</label>
+          <input id="lp-hp" type="tel" inputmode="tel" placeholder="08xx-xxxx-xxxx">
+        </div>
+        <p class="fielderror" id="lupa-error" role="alert"></p>
+        <div style="height:16px"></div>
+        <button type="button" class="btn btn-solid btn-block" id="btn-lupa-kirim">Kirim kode OTP</button>
+      </div>
+
+      <div id="lupa-step2" hidden>
+        <div class="formstack">
+          <div class="field">
+            <label for="lp-otp">Kode OTP</label>
+            <input id="lp-otp" type="text" inputmode="numeric" maxlength="6" placeholder="6 digit (demo: 123456)">
+          </div>
+          <div class="field">
+            <label for="lp-baru">Kata sandi baru</label>
+            <input id="lp-baru" type="password" autocomplete="new-password" placeholder="Minimal 6 karakter">
+          </div>
+        </div>
+        <p class="fielderror" id="lupa-error2" role="alert"></p>
+        <div style="height:16px"></div>
+        <button type="button" class="btn btn-solid btn-block" id="btn-lupa-simpan">Simpan sandi baru</button>
+      </div>
+    </section>
+
+    <!-- ============================================== VERIFIKASI ===== -->
+    <section class="screen" data-screen="verifikasi" id="screen-verifikasi">
+      <header class="appheader">
+        <div class="appheader-row">
+          <h1 class="title">Verifikasi Identitas</h1>
+          <a class="ghostbtn" style="margin-left:auto" href="#/beranda">Lewati dulu</a>
+        </div>
+      </header>
+
+      <div style="height:20px"></div>
+      <p class="screentext" style="font-size:13.5px;color:var(--ink-2);line-height:1.6;margin:0 0 18px">
+        Akun terverifikasi membuat notaris dan bank percaya data pengajuanmu. Unggah satu foto e-KTP dan satu selfie.
+      </p>
+
+      <div class="formstack">
+        <div class="uploaddrop" id="drop-ktp" role="button" tabindex="0" aria-label="Unggah foto e-KTP">
+          <i data-lucide="image"></i>
+          <b>Foto e-KTP</b>
+          <span>Pastikan nomor dan foto terlihat jelas, tidak ada pantulan cahaya</span>
+          <input type="file" id="file-ktp" accept="image/*" class="visuallyhidden">
+        </div>
+        <div class="uploaddrop" id="drop-selfie" role="button" tabindex="0" aria-label="Unggah selfie">
+          <i data-lucide="camera"></i>
+          <b>Selfie dengan wajah terang</b>
+          <span>Tanpa topi atau kacamata gelap, wajah menghadap kamera</span>
+          <input type="file" id="file-selfie" accept="image/*" capture="user" class="visuallyhidden">
+        </div>
+      </div>
+
+      <div style="height:20px"></div>
+      <button type="button" class="btn btn-solid btn-block" id="btn-verifikasi">Kirim untuk verifikasi</button>
+      <p class="formnote">Demo: verifikasi disetujui otomatis beberapa detik setelah dikirim.</p>
+    </section>
+
+    <!-- ================================================ BERANDA ====== -->
+    <section class="screen" data-screen="beranda" id="screen-beranda">
+      <header class="appheader">
+        <div class="appheader-row">
+          <span class="wordmark">E-KPR</span>
+          <span class="sub">Nasabah</span>
+          <a class="iconbtn navbell" href="#/notifikasi" aria-label="Notifikasi" id="bell">
+            <i data-lucide="bell"></i><span class="badge" id="bell-badge" hidden></span>
+          </a>
+        </div>
+      </header>
+
+      <div class="greetblock">
+        <span class="hi">Selamat pagi,</span>
+        <h1 id="greet-name">Ahmad Fauzi</h1>
+        <span class="verified" id="greet-verified"><i data-lucide="badge-check"></i>Identitas terverifikasi e-KTP</span>
+      </div>
+
+      <div id="hero-wrap"></div>
+
+      <div class="sechead"><h2>Sebelum mengajukan</h2></div>
+      <div class="sheet">
+        <a class="rowitem" href="#/kalkulator">
+          <span class="rowicon"><i data-lucide="calculator"></i></span>
+          <span class="rowmain"><b>Kalkulator KPR</b><span>Rp 750 juta, DP 20% → ± Rp 5,9 jt / bulan</span></span>
+          <span class="chev"><i data-lucide="chevron-right"></i></span>
+        </a>
+        <a class="rowitem" href="#/kalkulator">
+          <span class="rowicon"><i data-lucide="receipt"></i></span>
+          <span class="rowmain"><b>Estimasi notaris &amp; pajak</b><span>BPHTB 5%, fee notaris ±1%, PNBP — terhitung sejak awal</span></span>
+          <span class="chev"><i data-lucide="chevron-right"></i></span>
+        </a>
+        <a class="rowitem" href="#/kelayakan">
+          <span class="rowicon"><i data-lucide="scale"></i></span>
+          <span class="rowmain"><b>Cek kelayakan</b><span>Angsuran maksimal 30–35% dari penghasilan</span></span>
+          <span class="chev"><i data-lucide="chevron-right"></i></span>
+        </a>
+        <a class="rowitem" href="#/kamus">
+          <span class="rowicon"><i data-lucide="book-open"></i></span>
+          <span class="rowmain"><b>Kamus istilah KPR</b><span>SP3K, AJB, APHT, balik nama — dijelaskan dengan bahasa biasa</span></span>
+          <span class="chev"><i data-lucide="chevron-right"></i></span>
+        </a>
+      </div>
+
+      <div class="sechead"><h2>Kabar KPR</h2><a href="#/berita">Semua</a></div>
+      <div id="news-preview"></div>
+    </section>
+
+    <!-- ============================================= KALKULATOR ===== -->
+    <section class="screen screen-kalkulator" data-screen="kalkulator" id="screen-kalkulator">
+      <header class="appheader">
+        <div class="appheader-row">
+          <a class="backbtn" href="#/beranda" aria-label="Kembali"><i data-lucide="arrow-left"></i></a>
+          <h1 class="title">Kalkulator KPR</h1>
+        </div>
+      </header>
+
+      <div style="height:18px"></div>
+
+      <div class="chipgroup">
+        <div class="grouplabel">Harga rumah</div>
+        <div class="chips" role="group" aria-label="Harga rumah">
+          <button type="button" class="chip" data-harga="500000000" aria-pressed="false">500 jt</button>
+          <button type="button" class="chip" data-harga="750000000" aria-pressed="true">750 jt</button>
+          <button type="button" class="chip" data-harga="1000000000" aria-pressed="false">1 M</button>
+          <button type="button" class="chip" data-harga="1500000000" aria-pressed="false">1,5 M</button>
+        </div>
+      </div>
+
+      <div class="chipgroup">
+        <div class="grouplabel">Uang muka (DP)</div>
+        <div class="chips" role="group" aria-label="Uang muka">
+          <button type="button" class="chip" data-dp="10" aria-pressed="false">10%</button>
+          <button type="button" class="chip" data-dp="15" aria-pressed="false">15%</button>
+          <button type="button" class="chip" data-dp="20" aria-pressed="true">20%</button>
+          <button type="button" class="chip" data-dp="25" aria-pressed="false">25%</button>
+          <button type="button" class="chip" data-dp="30" aria-pressed="false">30%</button>
+        </div>
+      </div>
+
+      <div class="chipgroup">
+        <div class="grouplabel">Tenor <span id="out-tenor">15 tahun</span></div>
+        <div class="chips" role="group" aria-label="Tenor">
+          <button type="button" class="chip" data-tenor="10" aria-pressed="false">10 thn</button>
+          <button type="button" class="chip" data-tenor="15" aria-pressed="true">15 thn</button>
+          <button type="button" class="chip" data-tenor="20" aria-pressed="false">20 thn</button>
+        </div>
+      </div>
+
+      <div class="chipgroup">
+        <div class="grouplabel">Bunga fixed <span>3 tahun pertama</span></div>
+        <div class="chips" role="group" aria-label="Bunga">
+          <button type="button" class="chip" data-bunga="7.5" aria-pressed="false">7,5%</button>
+          <button type="button" class="chip" data-bunga="8.5" aria-pressed="true">8,5%</button>
+          <button type="button" class="chip" data-bunga="9.5" aria-pressed="false">9,5%</button>
+        </div>
+      </div>
+
+      <div class="sheet resultcard" aria-live="polite">
+        <div class="resulthead">
+          <span class="eyebrow">Angsuran bulanan</span>
+          <div class="big num" id="out-angsuran">Rp 5.908.437 <small>/ bulan</small></div>
+        </div>
+        <div class="ledger">
+          <div class="l"><span>BPHTB (5% harga)</span><b class="num" id="out-bphtb">Rp 37.500.000</b></div>
+          <div class="l"><span>Fee notaris (±1%)</span><b class="num" id="out-notaris">Rp 7.500.000</b></div>
+          <div class="l"><span>Provisi bank (1% pokok)</span><b class="num" id="out-provisi">Rp 6.000.000</b></div>
+          <div class="l"><span>PNBP balik nama</span><b class="num">Rp 250.000</b></div>
+          <div class="total"><span>Biaya di awal + DP</span><b class="num" id="out-total">Rp 201.250.000</b></div>
+        </div>
+      </div>
+      <p class="estimnote">Angka estimasi, bukan penawaran. BPHTB dihitung dari NJOP dan dapat berbeda dengan harga transaksi.</p>
+
+      <div class="ratioline">
+        <i data-lucide="scale"></i>
+        <span id="out-ratio"></span>
+      </div>
+
+      <div class="sechead"><h2>Rekomendasi produk</h2></div>
+      <div class="sheet" style="overflow:hidden">
+        <table class="banktable">
+          <thead>
+            <tr><th>Produk / Bank</th><th>Bunga</th><th class="num" style="text-align:right">Est. angsuran</th></tr>
+          </thead>
+          <tbody id="rekom-body"></tbody>
+        </table>
+      </div>
+      <p class="estimnote">Diurutkan dari angsuran paling ringan untuk kombinasi di atas. Data produk dikelola admin.</p>
+    </section>
+
+    <!-- ================================================ KELAYAKAN === -->
+    <section class="screen" data-screen="kelayakan" id="screen-kelayakan">
+      <header class="appheader">
+        <div class="appheader-row">
+          <a class="backbtn" href="#/beranda" aria-label="Kembali"><i data-lucide="arrow-left"></i></a>
+          <h1 class="title">Cek Kelayakan</h1>
+        </div>
+      </header>
+
+      <div style="height:18px"></div>
+      <p class="screentext" style="font-size:13px;color:var(--ink-2);line-height:1.6;margin:0 0 16px">
+        Bank menilai kelayakan dari rasio angsuran terhadap penghasilan — umumnya maksimal 30–35%.
+      </p>
+
+      <div class="formstack">
+        <div class="field">
+          <label for="kly-penghasilan">Penghasilan per bulan</label>
+          <input id="kly-penghasilan" type="number" inputmode="numeric" min="0" placeholder="contoh: 18500000">
+        </div>
+        <div class="field">
+          <label for="kly-pengeluaran">Pengeluaran rutin per bulan</label>
+          <input id="kly-pengeluaran" type="number" inputmode="numeric" min="0" placeholder="cicilan lain, sekolah, dll.">
+        </div>
+      </div>
+
+      <div class="chipgroup" style="margin-top:14px">
+        <div class="grouplabel">Harga rumah</div>
+        <div class="chips" role="group" aria-label="Harga rumah">
+          <button type="button" class="chip" data-kly-harga="500000000" aria-pressed="false">500 jt</button>
+          <button type="button" class="chip" data-kly-harga="750000000" aria-pressed="true">750 jt</button>
+          <button type="button" class="chip" data-kly-harga="1000000000" aria-pressed="false">1 M</button>
+        </div>
+      </div>
+      <div class="chipgroup">
+        <div class="grouplabel">Uang muka (DP)</div>
+        <div class="chips" role="group" aria-label="Uang muka">
+          <button type="button" class="chip" data-kly-dp="10" aria-pressed="false">10%</button>
+          <button type="button" class="chip" data-kly-dp="15" aria-pressed="false">15%</button>
+          <button type="button" class="chip" data-kly-dp="20" aria-pressed="true">20%</button>
+          <button type="button" class="chip" data-kly-dp="25" aria-pressed="false">25%</button>
+        </div>
+      </div>
+      <div class="chipgroup">
+        <div class="grouplabel">Tenor <span id="kly-tenor-out">15 tahun</span></div>
+        <div class="chips" role="group" aria-label="Tenor">
+          <button type="button" class="chip" data-kly-tenor="10" aria-pressed="false">10 thn</button>
+          <button type="button" class="chip" data-kly-tenor="15" aria-pressed="true">15 thn</button>
+          <button type="button" class="chip" data-kly-tenor="20" aria-pressed="false">20 thn</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-solid btn-block" id="btn-kly">Hitung kelayakan</button>
+      <div id="kly-result" style="margin-top:16px"></div>
+    </section>
+
+    <!-- ==================================================== KAMUS ==== -->
+    <section class="screen" data-screen="kamus" id="screen-kamus">
+      <header class="appheader">
+        <div class="appheader-row">
+          <a class="backbtn" href="#/beranda" aria-label="Kembali"><i data-lucide="arrow-left"></i></a>
+          <h1 class="title">Kamus Istilah KPR</h1>
+        </div>
+      </header>
+
+      <div class="searchbar" style="margin-top:16px">
+        <i data-lucide="search"></i>
+        <input type="search" id="kamus-search" placeholder="Cari istilah… (mis. SP3K)" aria-label="Cari istilah">
+      </div>
+      <div class="accorlist" id="kamus-list"></div>
+    </section>
+
+    <!-- =================================================== BERITA ==== -->
+    <section class="screen" data-screen="berita" id="screen-berita">
+      <header class="appheader">
+        <div class="appheader-row">
+          <a class="backbtn" href="#/beranda" aria-label="Kembali"><i data-lucide="arrow-left"></i></a>
+          <h1 class="title">Kabar KPR</h1>
+        </div>
+      </header>
+      <div id="berita-list" style="margin-top:8px"></div>
+    </section>
+
+    <section class="screen" data-screen="berita-detail" id="screen-berita-detail">
+      <header class="appheader">
+        <div class="appheader-row">
+          <a class="backbtn" href="#/berita" aria-label="Kembali"><i data-lucide="arrow-left"></i></a>
+          <h1 class="title">Berita</h1>
+        </div>
+      </header>
+      <div class="artikel" id="artikel"></div>
+    </section>
+
+    <!-- ================================================= DOKUMEN ==== -->
+    <section class="screen" data-screen="dokumen" id="screen-dokumen">
+      <header class="appheader">
+        <div class="appheader-row">
+          <h1 class="title">Dokumen</h1>
+          <span class="sub" style="margin-left:auto" id="doc-jenis-label">KPR Secondary</span>
+        </div>
+      </header>
+
+      <div class="doctabs" role="tablist" aria-label="Jenis KPR">
+        <button type="button" role="tab" data-doc="secondary" aria-selected="true" aria-controls="doc-list" id="tab-secondary">Secondary</button>
+        <button type="button" role="tab" data-doc="baru" aria-selected="false" aria-controls="doc-list" id="tab-baru">Rumah baru</button>
+        <button type="button" role="tab" data-doc="takeover" aria-selected="false" aria-controls="doc-list" id="tab-takeover">Take-over</button>
+      </div>
+
+      <div class="progressline">
+        <b>Kelengkapan dokumen</b>
+        <span class="num" id="doc-count"></span>
+      </div>
+      <div class="track"><div class="fill" id="doc-bar"></div></div>
+
+      <div class="doclist" id="doc-list"></div>
+
+      <p class="fielderror" id="doc-msg" role="alert"></p>
+      <div style="height:8px"></div>
+      <button type="button" class="btn btn-solid btn-block" id="btn-upload"><i data-lucide="camera"></i>Foto &amp; unggah dokumen berikutnya</button>
+      <input type="file" id="doc-file" accept="image/*,.pdf" capture="environment" class="visuallyhidden">
+      <p class="formnote">Unggahan diperiksa admin. Demo: hasil pemeriksaan keluar beberapa detik setelah dikirim.</p>
+    </section>
+
+    <!-- =================================================== LACAK ===== -->
+    <section class="screen" data-screen="lacak" id="screen-lacak">
+      <header class="appheader">
+        <div class="appheader-row">
+          <h1 class="title">Lacak Pengajuan</h1>
+          <span class="sub" style="margin-left:auto" id="lacak-progress"></span>
+        </div>
+      </header>
+      <div id="lacak-body"></div>
+
+      <button type="button" class="ghostbtn" id="btn-next-stage" style="margin-top:14px">
+        <i data-lucide="chevron-right"></i>Mode demo: lanjut ke tahap berikutnya
+      </button>
+
+      <div class="lawnote">
+        <i data-lucide="info"></i>
+        <span>Tanda tangan akta tetap dilakukan di hadapan notaris, sesuai UU Jabatan Notaris. Tanda tangan elektronik hanya berlaku untuk perjanjian pendahuluan. Kamu akan menerima notifikasi setiap tahap selesai.</span>
+      </div>
+    </section>
+
+    <!-- ================================================= NOTARIS ==== -->
+    <section class="screen" data-screen="notaris" id="screen-notaris">
+      <header class="appheader">
+        <div class="appheader-row">
+          <h1 class="title">Cari Notaris</h1>
+        </div>
+      </header>
+
+      <div class="searchbar" style="margin-top:4px">
+        <i data-lucide="search"></i>
+        <input type="search" id="notaris-search" placeholder="Cari nama atau kota…" aria-label="Cari notaris">
+      </div>
+
+      <div class="filterchips" id="notaris-filters" role="group" aria-label="Spesialisasi"></div>
+
+      <div class="sorttabs" role="group" aria-label="Urutkan notaris">
+        <button type="button" data-sort="km" aria-pressed="true">Terdekat</button>
+        <button type="button" data-sort="tarif" aria-pressed="false">Tarif terendah</button>
+        <button type="button" data-sort="rating" aria-pressed="false">Rating tertinggi</button>
+      </div>
+
+      <div id="notary-featured"></div>
+      <div id="notary-list"></div>
+      <div style="height:8px"></div>
+    </section>
+
+    <section class="screen" data-screen="notaris-detail" id="screen-notaris-detail">
+      <header class="appheader">
+        <div class="appheader-row">
+          <a class="backbtn" href="#/notaris" aria-label="Kembali"><i data-lucide="arrow-left"></i></a>
+          <h1 class="title">Profil Notaris</h1>
+        </div>
+      </header>
+      <div id="notary-detail"></div>
+    </section>
+
+    <!-- ==================================================== CHAT ===== -->
+    <section class="screen" data-screen="chat" id="screen-chat">
+      <header class="appheader">
+        <div class="appheader-row">
+          <a class="backbtn" href="#/notaris" aria-label="Kembali"><i data-lucide="arrow-left"></i></a>
+          <span class="cava" id="chat-ava">AW</span>
+          <span class="cmain">
+            <b id="chat-name">Notaris Andi Wirawan</b>
+            <span id="chat-status">Online · biasanya membalas &lt; 1 jam</span>
+          </span>
+          <span class="videobtn" title="Konsultasi video — segera">
+            <span class="vbox"><i data-lucide="video"></i></span>
+            <small>Segera</small>
+          </span>
+        </div>
+      </header>
+
+      <div class="chatlog" id="chatlog"></div>
+
+      <form class="chatbar" id="chatform">
+        <button type="button" id="btn-attach" aria-label="Lampirkan berkas"><i data-lucide="paperclip"></i></button>
+        <button type="button" id="btn-snap" aria-label="Foto dokumen"><i data-lucide="camera"></i></button>
+        <input type="text" id="chat-input" placeholder="Tulis pesan…" autocomplete="off">
+        <button type="submit" class="send" aria-label="Kirim"><i data-lucide="send"></i></button>
+      </form>
+      <input type="file" id="chat-file" accept="image/*,.pdf" class="visuallyhidden">
+    </section>
+
+    <!-- =============================================== NOTIFIKASI ==== -->
+    <section class="screen" data-screen="notifikasi" id="screen-notifikasi">
+      <header class="appheader">
+        <div class="appheader-row">
+          <a class="backbtn" href="#/beranda" aria-label="Kembali"><i data-lucide="arrow-left"></i></a>
+          <h1 class="title">Notifikasi</h1>
+          <button type="button" class="ghostbtn" id="notif-readall" style="margin-left:auto">Tandai semua dibaca</button>
+        </div>
+      </header>
+      <div id="notif-list" style="margin-top:8px"></div>
+    </section>
+
+    <!-- ================================================== PROFIL ===== -->
+    <section class="screen" data-screen="profil" id="screen-profil">
+      <header class="appheader">
+        <div class="appheader-row">
+          <h1 class="title">Profil</h1>
+        </div>
+      </header>
+
+      <div class="profileblock" id="profil-block"></div>
+
+      <div class="sheet">
+        <a class="rowitem" href="#/profil-edit">
+          <span class="rowicon"><i data-lucide="user"></i></span>
+          <span class="rowmain"><b>Data pribadi</b><span>Nama, no. HP, email, alamat sesuai KTP</span></span>
+          <span class="chev"><i data-lucide="chevron-right"></i></span>
+        </a>
+        <a class="rowitem" href="#/profil-kerja">
+          <span class="rowicon"><i data-lucide="briefcase"></i></span>
+          <span class="rowmain"><b>Pekerjaan &amp; penghasilan</b><span id="profil-kerja-line">Pegawai swasta · Rp 18,5 jt/bln — dipakai untuk cek kelayakan</span></span>
+          <span class="chev"><i data-lucide="chevron-right"></i></span>
+        </a>
+        <a class="rowitem" href="#/lacak">
+          <span class="rowicon"><i data-lucide="file-text"></i></span>
+          <span class="rowmain"><b>Pengajuan saya</b><span>1 aktif · KPR-2609-0147</span></span>
+          <span class="chev"><i data-lucide="chevron-right"></i></span>
+        </a>
+        <a class="rowitem" href="#/notifikasi">
+          <span class="rowicon"><i data-lucide="bell"></i></span>
+          <span class="rowmain"><b>Notifikasi</b><span>Tahap selesai, status dokumen, pesan notaris</span></span>
+          <span class="chev"><i data-lucide="chevron-right"></i></span>
+        </a>
+        <div class="rowitem">
+          <span class="rowicon"><i data-lucide="lock"></i></span>
+          <span class="rowmain"><b>Keamanan &amp; privasi</b><span>Enkripsi menyeluruh · akses berbasis peran · UU PDP 27/2022</span></span>
+        </div>
+        <a class="rowitem outrow" href="#/masuk" id="btn-keluar">
+          <span class="rowicon"><i data-lucide="log-out"></i></span>
+          <span class="rowmain"><b>Keluar</b></span>
+        </div>
+      </div>
+
+      <p class="versionline num">E-KPR 0.2.0 — MVP dummy</p>
+    </section>
+
+    <section class="screen" data-screen="profil-edit" id="screen-profil-edit">
+      <header class="appheader">
+        <div class="appheader-row">
+          <a class="backbtn" href="#/profil" aria-label="Kembali"><i data-lucide="arrow-left"></i></a>
+          <h1 class="title">Data Pribadi</h1>
+        </div>
+      </header>
+      <div style="height:18px"></div>
+      <div class="formstack">
+        <div class="field"><label for="pe-nama">Nama lengkap</label><input id="pe-nama" type="text"></div>
+        <div class="field"><label for="pe-email">Email</label><input id="pe-email" type="email"></div>
+        <div class="field"><label for="pe-hp">Nomor HP</label><input id="pe-hp" type="tel"></div>
+        <div class="field"><label for="pe-alamat">Alamat</label><input id="pe-alamat" type="text"></div>
+      </div>
+      <div style="height:18px"></div>
+      <button type="button" class="btn btn-solid btn-block" id="btn-pe-simpan">Simpan perubahan</button>
+      <p class="fielderror" id="pe-msg" role="alert"></p>
+    </section>
+
+    <section class="screen" data-screen="profil-kerja" id="screen-profil-kerja">
+      <header class="appheader">
+        <div class="appheader-row">
+          <a class="backbtn" href="#/profil" aria-label="Kembali"><i data-lucide="arrow-left"></i></a>
+          <h1 class="title">Pekerjaan &amp; Penghasilan</h1>
+        </div>
+      </header>
+      <div style="height:18px"></div>
+      <p class="screentext" style="font-size:13px;color:var(--ink-2);line-height:1.6;margin:0 0 16px">
+        Data ini dipakai untuk cek kelayakan dan prapenilaian bank. Hanya terlihat olehmu dan pihak yang kamu izinkan.
+      </p>
+      <div class="formstack">
+        <div class="field"><label for="pk-pekerjaan">Pekerjaan</label><input id="pk-pekerjaan" type="text" placeholder="contoh: Pegawai swasta"></div>
+        <div class="field"><label for="pk-penghasilan">Penghasilan per bulan (Rp)</label><input id="pk-penghasilan" type="number" inputmode="numeric" min="0"></div>
+        <div class="field"><label for="pk-pengeluaran">Pengeluaran rutin per bulan (Rp)</label><input id="pk-pengeluaran" type="number" inputmode="numeric" min="0"></div>
+      </div>
+      <div style="height:18px"></div>
+      <button type="button" class="btn btn-solid btn-block" id="btn-pk-simpan">Simpan perubahan</button>
+      <p class="formnote">Tersimpan lokal di perangkatmu (mode dummy).</p>
+    </section>
+
+    <!-- ==================================================== ADMIN ==== -->
+    <section class="screen" data-screen="admin" id="screen-admin">
+      <header class="appheader">
+        <div class="appheader-row">
+          <span class="wordmark">E-KPR</span>
+          <span class="sub">Panel Admin</span>
+          <a class="iconbtn" href="#/masuk" id="btn-admin-keluar" aria-label="Keluar"><i data-lucide="log-out"></i></a>
+        </div>
+      </header>
+      <div class="greetblock">
+        <span class="hi">Selamat bertugas,</span>
+        <h1>Admin E-KPR</h1>
+      </div>
+      <div class="statgrid" id="admin-stats"></div>
+
+      <div class="sechead"><h2>Antrean verifikasi</h2></div>
+      <div class="sheet" id="admin-verif"></div>
+    </section>
+
+    <section class="screen" data-screen="admin-users" id="screen-admin-users">
+      <header class="appheader">
+        <div class="appheader-row"><h1 class="title">Kelola User</h1></div>
+      </header>
+      <div style="height:16px"></div>
+
+      <div class="sheet" id="user-form" style="padding:14px;margin-bottom:16px" hidden>
+        <div class="formstack">
+          <div class="field"><label for="au-nama">Nama</label><input id="au-nama" type="text"></div>
+          <div class="field"><label for="au-email">Email</label><input id="au-email" type="email"></div>
+          <div class="field"><label for="au-hp">Nomor HP</label><input id="au-hp" type="tel"></div>
+        </div>
+        <div style="height:12px"></div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="smalbtn solid" id="btn-au-simpan">Simpan</button>
+          <button type="button" class="smalbtn" id="btn-au-batal">Batal</button>
+        </div>
+      </div>
+
+      <div class="sheet" style="overflow:hidden">
+        <table class="banktable">
+          <thead><tr><th>Nama</th><th>HP</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead>
+          <tbody id="admin-users-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="admin-banks" id="screen-admin-banks">
+      <header class="appheader">
+        <div class="appheader-row">
+          <h1 class="title">Kelola Data Bank</h1>
+          <button type="button" class="smalbtn" style="margin-left:auto" id="btn-add-bank"><i data-lucide="plus"></i>Bank</button>
+        </div>
+      </header>
+      <div style="height:16px"></div>
+
+      <div class="sheet" id="bank-form" style="padding:14px;margin-bottom:16px" hidden>
+        <div class="formstack">
+          <div class="field"><label for="ab-nama">Nama bank</label><input id="ab-nama" type="text" placeholder="contoh: Bank BJB"></div>
+          <div class="field"><label for="ab-alamat">Alamat / kantor pusat</label><input id="ab-alamat" type="text"></div>
+        </div>
+        <div style="height:12px"></div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="smalbtn solid" id="btn-ab-simpan">Simpan</button>
+          <button type="button" class="smalbtn" id="btn-ab-batal">Batal</button>
+        </div>
+      </div>
+
+      <div id="admin-banks-list"></div>
+    </section>
+
+    <section class="screen" data-screen="admin-news" id="screen-admin-news">
+      <header class="appheader">
+        <div class="appheader-row">
+          <h1 class="title">Kelola Kabar KPR</h1>
+          <button type="button" class="smalbtn" style="margin-left:auto" id="btn-add-news"><i data-lucide="plus"></i>Berita</button>
+        </div>
+      </header>
+      <div style="height:16px"></div>
+
+      <div class="sheet" id="news-form" style="padding:14px;margin-bottom:16px" hidden>
+        <div class="formstack">
+          <div class="field"><label for="an-judul">Judul</label><input id="an-judul" type="text"></div>
+          <div class="field"><label for="an-ringkas">Ringkasan</label><input id="an-ringkas" type="text"></div>
+          <div class="field"><label for="an-isi">Isi berita</label><textarea id="an-isi" rows="5" style="font-family:var(--font-ui);font-size:15px;border:0;outline:none;background:transparent;width:100%;padding:0;resize:vertical"></textarea></div>
+        </div>
+        <div style="height:12px"></div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="smalbtn solid" id="btn-an-simpan">Simpan</button>
+          <button type="button" class="smalbtn" id="btn-an-batal">Batal</button>
+        </div>
+      </div>
+
+      <div class="sheet" id="admin-news-list"></div>
+    </section>
+
+    <!-- ==================================================== NAV ====== -->
+    <nav class="bottomnav" id="bottomnav" aria-label="Navigasi utama">
+      <a href="#/beranda" data-nav="beranda"><i data-lucide="home"></i>Beranda</a>
+      <a href="#/dokumen" data-nav="dokumen"><i data-lucide="file-text"></i>Dokumen</a>
+      <a href="#/lacak" data-nav="lacak"><i data-lucide="package"></i>Lacak</a>
+      <a href="#/notaris" data-nav="notaris"><i data-lucide="scale"></i>Notaris</a>
+      <a href="#/profil" data-nav="profil"><i data-lucide="user"></i>Profil</a>
+    </nav>
+
+    <nav class="adminnav" id="adminnav" aria-label="Navigasi admin" hidden>
+      <a href="#/admin" data-nav="admin"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+      <a href="#/admin-users" data-nav="admin-users"><i data-lucide="users"></i>User</a>
+      <a href="#/admin-banks" data-nav="admin-banks"><i data-lucide="landmark"></i>Bank</a>
+      <a href="#/admin-news" data-nav="admin-news"><i data-lucide="newspaper"></i>Berita</a>
+    </nav>
+
+  </div>
+
+  <script src="js/vendor/lucide.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
